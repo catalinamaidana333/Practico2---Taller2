@@ -1,9 +1,91 @@
-﻿Public Class Form1
+﻿Partial Public Class Form1
     Private Sub TDni_KeyPress(sender As Object, e As KeyPressEventArgs) Handles TDni.KeyPress
         If Not Char.IsDigit(e.KeyChar) AndAlso Not Char.IsControl(e.KeyChar) Then
             e.Handled = True ' Cancela la tecla pulsada
         End If
     End Sub
+
+    Private Sub TSalir_Click(sender As Object, e As EventArgs) Handles TSalir.Click
+        ' Cierra la aplicación
+        Me.Close()
+    End Sub
+
+    Private Sub RBVaron_CheckedChanged(sender As Object, e As EventArgs) Handles RBVaron.CheckedChanged
+        If RBVaron.Checked Then
+            ' Intentar cargar recurso llamado "Varon"; si no existe, intentar archivo en disco, si no, fallback
+            Try
+                ' Intentar cargar desde recursos (prueba mayúsculas/minúsculas)
+                Dim res = My.Resources.ResourceManager.GetObject("Varon")
+                If res Is Nothing Then res = My.Resources.ResourceManager.GetObject("varon")
+                If res IsNot Nothing Then
+                    PictureBox1.Image = CType(res, Drawing.Image)
+                Else
+                    Dim p = FindImageFile("varon.png")
+                    If Not String.IsNullOrEmpty(p) Then
+                        PictureBox1.Image = Drawing.Image.FromFile(p)
+                    Else
+                        PictureBox1.Image = SystemIcons.Application.ToBitmap()
+                    End If
+                End If
+            Catch ex As Exception
+                PictureBox1.Image = SystemIcons.Application.ToBitmap()
+            End Try
+        End If
+    End Sub
+
+    Private Sub RBMujer_CheckedChanged(sender As Object, e As EventArgs) Handles RBMujer.CheckedChanged
+        If RBMujer.Checked Then
+            Try
+                ' Intentar cargar desde recursos (prueba mayúsculas/minúsculas)
+                Dim res = My.Resources.ResourceManager.GetObject("Mujer")
+                If res Is Nothing Then res = My.Resources.ResourceManager.GetObject("mujer")
+                If res IsNot Nothing Then
+                    PictureBox1.Image = CType(res, Drawing.Image)
+                Else
+                    Dim p = FindImageFile("mujer.png")
+                    If Not String.IsNullOrEmpty(p) Then
+                        PictureBox1.Image = Drawing.Image.FromFile(p)
+                    Else
+                        PictureBox1.Image = SystemIcons.Question.ToBitmap()
+                    End If
+                End If
+            Catch ex As Exception
+                PictureBox1.Image = SystemIcons.Question.ToBitmap()
+            End Try
+        End If
+    End Sub
+
+    Private Sub Form1_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        ' Establecer imagen inicial según el radio button seleccionado
+        If RBVaron.Checked Then
+            RBVaron_CheckedChanged(RBVaron, EventArgs.Empty)
+        ElseIf RBMujer.Checked Then
+            RBMujer_CheckedChanged(RBMujer, EventArgs.Empty)
+        End If
+    End Sub
+
+    Private Function FindImageFile(fileName As String) As String
+        ' Busca el fichero en el directorio de ejecución y sube hasta 6 niveles
+        Try
+            Dim dir = Application.StartupPath
+            For i As Integer = 0 To 6
+                Dim p = System.IO.Path.Combine(dir, fileName)
+                If System.IO.File.Exists(p) Then
+                    Return p
+                End If
+                ' También buscar dentro de una carpeta llamada "Practico3" si existe en este nivel
+                Dim pProj = System.IO.Path.Combine(dir, "Practico3", fileName)
+                If System.IO.File.Exists(pProj) Then
+                    Return pProj
+                End If
+                dir = System.IO.Path.GetDirectoryName(dir)
+                If String.IsNullOrEmpty(dir) Then Exit For
+            Next
+        Catch ex As Exception
+            ' ignorar
+        End Try
+        Return String.Empty
+    End Function
 
     Private Sub TNombre_KeyPress(sender As Object, e As KeyPressEventArgs) Handles TNombre.KeyPress
         If Not Char.IsLetter(e.KeyChar) AndAlso Not Char.IsControl(e.KeyChar) AndAlso Not Char.IsSeparator(e.KeyChar) Then
